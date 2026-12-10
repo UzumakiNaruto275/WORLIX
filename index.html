@@ -63,5 +63,22 @@ f.innerHTML='<h3>'+(role==='admin'?'Админы нэвтрэх хэсэг':'Х�
 '<button onclick="alert(\'Энэ бол эхний загвар. Нэвтрэх системийг сервертэй холбох шаардлагатай.\')">Нэвтрэх</button>';
 }
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCzK8W3zid3QIHR5yPO1ZgChgQWrvQZufk",
+    authDomain: "worlix.firebaseapp.com",
+    projectId: "worlix",
+    storageBucket: "worlix.firebasestorage.app",
+    messagingSenderId: "1057466136157",
+    appId: "1:1057466136157:web:611726b504d8c34ca53fb4",
+    measurementId: "G-51GPH755N7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+</script>
 </body>
 </html>
