@@ -90,8 +90,14 @@ sendPasswordResetEmail,
 signOut,
 onAuthStateChanged,
 getIdTokenResult
-}
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+setDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig = {
 apiKey: "AIzaSyCzK8W3zid3QIHR5yPO1ZgChgQWrvQZufk",
@@ -105,6 +111,7 @@ measurementId: "G-51GPH755N7"
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 
 const email = document.getElementById("email");
 const password = document.getElementById("password");
@@ -125,7 +132,8 @@ const errors = {
 "auth/email-already-in-use": "Энэ имэйл бүртгэлтэй байна.",
 "auth/weak-password": "Нууц үг дор хаяж 6 тэмдэгт байх ёстой.",
 "auth/invalid-credential": "Имэйл эсвэл нууц үг буруу байна.",
-"auth/too-many-requests": "Олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу."
+"auth/too-many-requests": "Түр хүлээгээд дахин оролдоно уу.",
+"permission-denied": "Firestore-ийн хамгаалалтын дүрэм хадгалахыг зөвшөөрсөнгүй."
 };
 showMessage(errors[error.code] || "Алдаа гарлаа: " + error.message);
 }
@@ -147,15 +155,27 @@ if (mode !== "user") {
 showMessage("Админ бүртгэлийг энэ хэсгээс хийх боломжгүй.");
 return;
 }
+
 try {
 if (!email.value || !password.value) {
 showMessage("Имэйл болон нууц үгээ оруулна уу.");
 return;
 }
-await createUserWithEmailAndPassword(
-auth, email.value.trim(), password.value
+
+const result = await createUserWithEmailAndPassword(
+auth,
+email.value.trim(),
+password.value
 );
-showMessage("Бүртгэл амжилттай үүслээ!");
+
+await setDoc(doc(db, "users", result.user.uid), {
+email: result.user.email,
+role: "user",
+createdAt: serverTimestamp()
+});
+
+showMessage("Бүртгэл амжилттай! Мэдээлэл хадгалагдлаа.");
+
 } catch (error) {
 showError(error);
 }
@@ -169,18 +189,23 @@ return;
 }
 
 const result = await signInWithEmailAndPassword(
-auth, email.value.trim(), password.value
+auth,
+email.value.trim(),
+password.value
 );
 
 if (mode === "admin") {
 const token = await getIdTokenResult(result.user);
+
 if (token.claims.admin !== true) {
 await signOut(auth);
 showMessage("Танд админ эрх олгогдоогүй байна.");
 return;
 }
 }
+
 showMessage("Амжилттай нэвтэрлээ!");
+
 } catch (error) {
 showError(error);
 }
@@ -192,8 +217,10 @@ if (!email.value) {
 showMessage("Эхлээд имэйл хаягаа бичнэ үү.");
 return;
 }
+
 await sendPasswordResetEmail(auth, email.value.trim());
 showMessage("Нууц үг сэргээх холбоос имэйл рүү илгээгдлээ.");
+
 } catch (error) {
 showError(error);
 }
@@ -210,6 +237,7 @@ authArea.classList.remove("hidden");
 return;
 }
 
+try {
 const token = await getIdTokenResult(user);
 const isAdmin = token.claims.admin === true;
 
@@ -221,6 +249,11 @@ document.getElementById("welcome").textContent =
 
 document.getElementById("roleText").textContent =
 isAdmin ? "Администратор" : "Хэрэглэгч";
+
+} catch (error) {
+console.error(error);
+showMessage("Хэрэглэгчийн мэдээллийг уншихад алдаа гарлаа.");
+}
 });
 </script>
 </body>
