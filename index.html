@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORLIX — Хэл сурах платформ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#17243a}
+.logo{font-size:38px;font-weight:bold;color:#62b5ff}
+header p{color:#c4d2e5}
+main{max-width:600px;margin:auto;padding:20px}
+h2{color:#70bdff}
+.card{background:#1d2b42;padding:20px;border-radius:15px;margin:15px 0}
+button{border:0;border-radius:10px;padding:13px;background:#2587e8;color:white;font-size:16px;margin:5px;cursor:pointer}
+input{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:1px solid #52647d;background:#101827;color:white}
+.lang{display:inline-block;background:#263c59;padding:15px;border-radius:10px;margin:5px}
+footer{text-align:center;color:#91a2b8;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">WORLIX</div>
+<p>Хэлийг сур. Дэлхийг нээ.</p>
+<p>Олон улсын хэлний сургалтын платформ</p>
+</header>
+<main>
+<section class="card" id="login">
+<h2>Нэвтрэх</h2>
+<p>Та өөрийн эрхээр нэвтэрнэ үү.</p>
+<button onclick="show('user')">Хэрэглэгч</button>
+<button onclick="show('admin')">Админ</button>
+<div id="fields"></div>
+</section>
+<section class="card">
+<h2>Сурах хэлнүүд</h2>
+<div class="lang">🇬🇧 Англи хэл</div>
+<div class="lang">🇰🇷 Солонгос хэл</div>
+<div class="lang">🇹🇷 Турк хэл</div>
+</section>
+<section class="card">
+<h2>Сургалтын түвшин</h2>
+<p>Анхан шатнаас гүнзгий шат хүртэл</p>
+<p>A1 · A2 · B1 · B2 · C1 · C2</p>
+</section>
+<section class="card">
+<h2>WORLIX-ийн боломжууд</h2>
+<p>📹 Видео хичээл</p>
+<p>📚 PDF болон текст материал</p>
+<p>📝 Тест, шалгалт</p>
+<p>📊 Суралцах ахицын бүртгэл</p>
+</section>
+</main>
+<footer>© 2026 WORLIX</footer>
+<script>
+function show(role){
+const f=document.getElementById('fields');
+f.innerHTML='<h3>'+(role==='admin'?'Админы нэвтрэх хэсэг':'Хэрэглэгчийн нэвтрэх хэсэг')+'</h3>'+
+'<input placeholder="Утасны дугаар">'+
+'<input type="password" placeholder="Нууц үг">'+
+'<button onclick="alert(\'Энэ бол эхний загвар. Нэвтрэх системийг сервертэй холбох шаардлагатай.\')">Нэвтрэх</button>';
+}
+</script>
+</body>
+</html>
