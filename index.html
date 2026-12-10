@@ -3,258 +3,196 @@
 <html lang="mn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WORLIX — Хэл сурах платформ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>SPEED LORD GAMES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#17243a}
-.logo{font-size:38px;font-weight:bold;color:#62b5ff}
-header p{color:#c4d2e5}
-main{max-width:600px;margin:auto;padding:20px}
-h2{color:#70bdff}
-.card{background:#1d2b42;padding:20px;border-radius:15px;margin:15px 0}
-button{border:0;border-radius:10px;padding:13px;background:#2587e8;color:white;font-size:16px;margin:5px;cursor:pointer}
-input{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:1px solid #52647d;background:#101827;color:white}
-.lang{display:inline-block;background:#263c59;padding:15px;border-radius:10px;margin:5px}
-footer{text-align:center;color:#91a2b8;padding:25px}
+body{margin:0;background:#101522;color:white;font-family:Arial}
+header{padding:20px;background:#19243a;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:#ffb52e}
+button{cursor:pointer}
+nav button,.game button,.action{border:0;border-radius:9px;padding:12px;background:#ffb52e;color:#151515;font-weight:bold}
+main{max-width:900px;margin:auto;padding:18px}
+.hero{padding:30px 20px;border-radius:18px;background:linear-gradient(135deg,#263b69,#653b87);margin-bottom:25px}
+.hero h1{font-size:32px;margin:0 0 10px}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.game,.panel{background:#1c2940;padding:18px;border-radius:15px;border:1px solid #35435d}
+.game .emoji{font-size:38px}
+.game button{width:100%;margin-top:12px}
+.panel{margin-top:22px;text-align:center}
 .hidden{display:none}
-#message{color:#ffd27a;overflow-wrap:anywhere}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;margin:20px auto}
+.cell{aspect-ratio:1;border:0;border-radius:10px;background:#34445f;color:white;font-size:32px}
+footer{text-align:center;padding:25px;color:#8290a8}
+@media(min-width:650px){.games{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo">WORLIX</div>
-<p>Хэлийг сур. Дэлхийг нээ.</p>
-<p>Олон улсын хэлний сургалтын платформ</p>
+<div class="logo">⚡ SPEED LORD</div>
+<nav><button onclick="home()">HOME</button></nav>
 </header>
-
 <main>
-<section class="card" id="login">
-<h2>WORLIX-д нэвтрэх</h2>
-<button id="userMode">Хэрэглэгч</button>
-<button id="adminMode">Админ</button>
+<section class="hero" id="welcome">
+<h1>WELCOME TO SPEED LORD</h1>
+<p>Тоглоомын ертөнцөд тавтай морил!</p>
+<strong>PLAY • COMPETE • WIN</strong>
+</section>
 
-<div id="authArea">
-<h3 id="formTitle">Хэрэглэгчийн нэвтрэх хэсэг</h3>
-<input id="email" type="email" placeholder="Имэйл хаяг">
-<input id="password" type="password" placeholder="Нууц үг">
-<button id="loginBtn">Нэвтрэх</button>
-<button id="registerBtn">Бүртгүүлэх</button>
-<button id="resetBtn">Нууц үг сэргээх</button>
-<p id="message"></p>
+<h2>🎮 ТОГЛООМЫН САН</h2>
+<div class="games" id="games">
+<div class="game">
+<div class="emoji">⭕</div>
+<h3>Tic Tac Toe</h3>
+<p>Хоёр тоглогч</p>
+<button onclick="openGame('xo')">ТОГЛОХ</button>
 </div>
-</section>
+<div class="game">
+<div class="emoji">🧠</div>
+<h3>Memory Game</h3>
+<p>Ой тогтоолтын тоглоом</p>
+<button onclick="openGame('memory')">ТОГЛОХ</button>
+</div>
+<div class="game">
+<div class="emoji">✊</div>
+<h3>Чулуу, хайч, даавуу</h3>
+<p>Компьютертэй тоглох</p>
+<button onclick="openGame('rps')">ТОГЛОХ</button>
+</div>
+</div>
 
-<section class="card hidden" id="dashboard">
-<h2>Тавтай морил!</h2>
-<p id="welcome"></p>
-<p id="roleText"></p>
-<button id="logoutBtn">Гарах</button>
-</section>
+<div class="panel hidden" id="xo">
+<h2>⭕ TIC TAC TOE</h2>
+<p id="xoStatus">X тоглогчийн ээлж</p>
+<div class="board" id="xoBoard"></div>
+<button class="action" onclick="resetXO()">ДАХИН ТОГЛОХ</button>
+<button class="action" onclick="home()">БУЦАХ</button>
+</div>
 
-<section class="card">
-<h2>Сурах хэлнүүд</h2>
-<div class="lang">🇬🇧 Англи хэл</div>
-<div class="lang">🇰🇷 Солонгос хэл</div>
-<div class="lang">🇹🇷 Турк хэл</div>
-</section>
+<div class="panel hidden" id="memory">
+<h2>🧠 MEMORY GAME</h2>
+<p id="memoryStatus">Ижил хосыг олоорой!</p>
+<div class="board" id="memoryBoard"></div>
+<button class="action" onclick="startMemory()">ДАХИН ТОГЛОХ</button>
+<button class="action" onclick="home()">БУЦАХ</button>
+</div>
 
-<section class="card">
-<h2>Сургалтын түвшин</h2>
-<p>Анхан шатнаас гүнзгий шат хүртэл</p>
-<p>A1 · A2 · B1 · B2 · C1 · C2</p>
-</section>
-
-<section class="card">
-<h2>WORLIX-ийн боломжууд</h2>
-<p>📹 Видео хичээл</p>
-<p>📚 PDF болон текст материал</p>
-<p>📝 Тест, шалгалт</p>
-<p>📊 Суралцах ахицын бүртгэл</p>
-</section>
+<div class="panel hidden" id="rps">
+<h2>✊ ЧУЛУУ, ХАЙЧ, ДААВУУ</h2>
+<p>Сонголтоо хийнэ үү.</p>
+<button class="action" onclick="playRPS('Чулуу')">✊</button>
+<button class="action" onclick="playRPS('Даавуу')">✋</button>
+<button class="action" onclick="playRPS('Хайч')">✌️</button>
+<h3 id="rpsResult">Амжилт хүсье!</h3>
+<button class="action" onclick="home()">БУЦАХ</button>
+</div>
 </main>
+<footer>SPEED LORD © 2026<br>YOUR WORLD. YOUR GAME.</footer>
 
-<footer>© 2026 WORLIX</footer>
-
-<script type="module">
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-
-import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-sendPasswordResetEmail,
-signOut,
-onAuthStateChanged,
-getIdTokenResult
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-
-import {
-getFirestore,
-doc,
-setDoc,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-
-const firebaseConfig = {
-apiKey: "AIzaSyCzK8W3zid3QIHR5yPO1ZgChgQWrvQZufk",
-authDomain: "worlix.firebaseapp.com",
-projectId: "worlix",
-storageBucket: "worlix.firebasestorage.app",
-messagingSenderId: "1057466136157",
-appId: "1:1057466136157:web:611726b504d8c34ca53fb4",
-measurementId: "G-51GPH755N7"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const email = document.getElementById("email");
-const password = document.getElementById("password");
-const message = document.getElementById("message");
-const formTitle = document.getElementById("formTitle");
-const dashboard = document.getElementById("dashboard");
-const authArea = document.getElementById("authArea");
-
-let mode = "user";
-
-function showMessage(text) {
-message.textContent = text;
+<script>
+function home(){
+document.getElementById('welcome').classList.remove('hidden');
+document.getElementById('games').classList.remove('hidden');
+document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));
+}
+function openGame(id){
+document.getElementById('welcome').classList.add('hidden');
+document.getElementById('games').classList.add('hidden');
+document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='xo')resetXO();
+if(id==='memory')startMemory();
 }
 
-function showError(error) {
-const errors = {
-"auth/invalid-email": "Имэйл хаяг буруу байна.",
-"auth/email-already-in-use": "Энэ имэйл бүртгэлтэй байна.",
-"auth/weak-password": "Нууц үг дор хаяж 6 тэмдэгт байх ёстой.",
-"auth/invalid-credential": "Имэйл эсвэл нууц үг буруу байна.",
-"auth/too-many-requests": "Түр хүлээгээд дахин оролдоно уу.",
-"permission-denied": "Firestore-ийн хамгаалалтын дүрэм хадгалахыг зөвшөөрсөнгүй."
-};
-showMessage(errors[error.code] || "Алдаа гарлаа: " + error.message);
+// TIC TAC TOE
+let cells=[],player='X',done=false;
+function resetXO(){
+cells=Array(9).fill('');
+player='X';done=false;
+document.getElementById('xoStatus').textContent='X тоглогчийн ээлж';
+drawXO();
 }
-
-document.getElementById("userMode").onclick = () => {
-mode = "user";
-formTitle.textContent = "Хэрэглэгчийн нэвтрэх хэсэг";
-showMessage("");
-};
-
-document.getElementById("adminMode").onclick = () => {
-mode = "admin";
-formTitle.textContent = "Админы нэвтрэх хэсэг";
-showMessage("Админ эрхийг зөвхөн системийн эзэмшигч олгоно.");
-};
-
-document.getElementById("registerBtn").onclick = async () => {
-if (mode !== "user") {
-showMessage("Админ бүртгэлийг энэ хэсгээс хийх боломжгүй.");
-return;
-}
-
-try {
-if (!email.value || !password.value) {
-showMessage("Имэйл болон нууц үгээ оруулна уу.");
-return;
-}
-
-const result = await createUserWithEmailAndPassword(
-auth,
-email.value.trim(),
-password.value
-);
-
-await setDoc(doc(db, "users", result.user.uid), {
-email: result.user.email,
-role: "user",
-createdAt: serverTimestamp()
+function drawXO(){
+let board=document.getElementById('xoBoard');
+board.innerHTML='';
+cells.forEach((v,i)=>{
+let b=document.createElement('button');
+b.className='cell';b.textContent=v;
+b.onclick=()=>moveXO(i);
+board.appendChild(b);
 });
-
-showMessage("Бүртгэл амжилттай! Мэдээлэл хадгалагдлаа.");
-
-} catch (error) {
-showError(error);
 }
-};
-
-document.getElementById("loginBtn").onclick = async () => {
-try {
-if (!email.value || !password.value) {
-showMessage("Имэйл болон нууц үгээ оруулна уу.");
-return;
+function moveXO(i){
+if(done||cells[i])return;
+cells[i]=player;
+drawXO();
+let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+if(wins.some(w=>w.every(n=>cells[n]===player))){
+document.getElementById('xoStatus').textContent=player+' ЯЛЛАА!';
+done=true;return;
 }
-
-const result = await signInWithEmailAndPassword(
-auth,
-email.value.trim(),
-password.value
-);
-
-if (mode === "admin") {
-const token = await getIdTokenResult(result.user);
-
-if (token.claims.admin !== true) {
-await signOut(auth);
-showMessage("Танд админ эрх олгогдоогүй байна.");
-return;
+if(cells.every(Boolean)){
+document.getElementById('xoStatus').textContent='ТЭНЦЛЭЭ!';
+done=true;return;
 }
+player=player==='X'?'O':'X';
+document.getElementById('xoStatus').textContent=player+' тоглогчийн ээлж';
 }
 
-showMessage("Амжилттай нэвтэрлээ!");
-
-} catch (error) {
-showError(error);
+// MEMORY
+let cards=[],first=null,lock=false,matches=0;
+function startMemory(){
+cards=['🎮','🎮','⚡','⚡','🏆','🏆','🎯','🎯','🔥','🔥','👑','👑'];
+cards.sort(()=>Math.random()-.5);
+first=null;lock=false;matches=0;
+drawMemory();
+document.getElementById('memoryStatus').textContent='Ижил хосуудыг олоорой!';
 }
-};
-
-document.getElementById("resetBtn").onclick = async () => {
-try {
-if (!email.value) {
-showMessage("Эхлээд имэйл хаягаа бичнэ үү.");
-return;
-}
-
-await sendPasswordResetEmail(auth, email.value.trim());
-showMessage("Нууц үг сэргээх холбоос имэйл рүү илгээгдлээ.");
-
-} catch (error) {
-showError(error);
-}
-};
-
-document.getElementById("logoutBtn").onclick = async () => {
-await signOut(auth);
-};
-
-onAuthStateChanged(auth, async (user) => {
-if (!user) {
-dashboard.classList.add("hidden");
-authArea.classList.remove("hidden");
-return;
-}
-
-try {
-const token = await getIdTokenResult(user);
-const isAdmin = token.claims.admin === true;
-
-authArea.classList.add("hidden");
-dashboard.classList.remove("hidden");
-
-document.getElementById("welcome").textContent =
-"Имэйл: " + user.email;
-
-document.getElementById("roleText").textContent =
-isAdmin ? "Администратор" : "Хэрэглэгч";
-
-} catch (error) {
-console.error(error);
-showMessage("Хэрэглэгчийн мэдээллийг уншихад алдаа гарлаа.");
-}
+function drawMemory(){
+let board=document.getElementById('memoryBoard');
+board.innerHTML='';
+cards.forEach((v,i)=>{
+let b=document.createElement('button');
+b.className='cell';b.textContent='?';
+b.onclick=()=>flip(i,b);
+board.appendChild(b);
 });
+}
+function flip(i,b){
+if(lock||b.textContent!=='?')return;
+b.textContent=cards[i];
+if(first===null){first={i,b};return;}
+let previous=first;
+first=null;
+if(cards[i]===cards[previous.i]){
+matches++;
+if(matches===6)document.getElementById('memoryStatus').textContent='БҮХ ХОСЫГ ОЛЛОО! 🏆';
+}else{
+lock=true;
+setTimeout(()=>{
+b.textContent='?';
+previous.b.textContent='?';
+lock=false;
+},800);
+}
+}
+
+// ROCK PAPER SCISSORS
+function playRPS(user){
+let choices=['Чулуу','Даавуу','Хайч'];
+let cpu=choices[Math.floor(Math.random()*3)];
+let result;
+if(user===cpu)result='ТЭНЦЛЭЭ!';
+else if(
+(user==='Чулуу'&&cpu==='Хайч')||
+(user==='Даавуу'&&cpu==='Чулуу')||
+(user==='Хайч'&&cpu==='Даавуу')
+)result='ЧИ ЯЛЛАА! 🏆';
+else result='КОМПЬЮТЕР ЯЛЛАА!';
+document.getElementById('rpsResult').textContent=
+'Чи: '+user+' | Компьютер: '+cpu+' — '+result;
+}
 </script>
 </body>
 </html>
