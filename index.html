@@ -18,33 +18,55 @@ button{border:0;border-radius:10px;padding:13px;background:#2587e8;color:white;f
 input{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:1px solid #52647d;background:#101827;color:white}
 .lang{display:inline-block;background:#263c59;padding:15px;border-radius:10px;margin:5px}
 footer{text-align:center;color:#91a2b8;padding:25px}
+.hidden{display:none}
+#message{color:#ffd27a;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">WORLIX</div>
 <p>Хэлийг сур. Дэлхийг нээ.</p>
 <p>Олон улсын хэлний сургалтын платформ</p>
 </header>
+
 <main>
 <section class="card" id="login">
-<h2>Нэвтрэх</h2>
-<p>Та өөрийн эрхээр нэвтэрнэ үү.</p>
-<button onclick="show('user')">Хэрэглэгч</button>
-<button onclick="show('admin')">Админ</button>
-<div id="fields"></div>
+<h2>WORLIX-д нэвтрэх</h2>
+<button id="userMode">Хэрэглэгч</button>
+<button id="adminMode">Админ</button>
+
+<div id="authArea">
+<h3 id="formTitle">Хэрэглэгчийн нэвтрэх хэсэг</h3>
+<input id="email" type="email" placeholder="Имэйл хаяг">
+<input id="password" type="password" placeholder="Нууц үг">
+<button id="loginBtn">Нэвтрэх</button>
+<button id="registerBtn">Бүртгүүлэх</button>
+<button id="resetBtn">Нууц үг сэргээх</button>
+<p id="message"></p>
+</div>
 </section>
+
+<section class="card hidden" id="dashboard">
+<h2>Тавтай морил!</h2>
+<p id="welcome"></p>
+<p id="roleText"></p>
+<button id="logoutBtn">Гарах</button>
+</section>
+
 <section class="card">
 <h2>Сурах хэлнүүд</h2>
 <div class="lang">🇬🇧 Англи хэл</div>
 <div class="lang">🇰🇷 Солонгос хэл</div>
 <div class="lang">🇹🇷 Турк хэл</div>
 </section>
+
 <section class="card">
 <h2>Сургалтын түвшин</h2>
 <p>Анхан шатнаас гүнзгий шат хүртэл</p>
 <p>A1 · A2 · B1 · B2 · C1 · C2</p>
 </section>
+
 <section class="card">
 <h2>WORLIX-ийн боломжууд</h2>
 <p>📹 Видео хичээл</p>
@@ -53,32 +75,153 @@ footer{text-align:center;color:#91a2b8;padding:25px}
 <p>📊 Суралцах ахицын бүртгэл</p>
 </section>
 </main>
+
 <footer>© 2026 WORLIX</footer>
-<script>
-function show(role){
-const f=document.getElementById('fields');
-f.innerHTML='<h3>'+(role==='admin'?'Админы нэвтрэх хэсэг':'Хэрэглэгчийн нэвтрэх хэсэг')+'</h3>'+
-'<input placeholder="Утасны дугаар">'+
-'<input type="password" placeholder="Нууц үг">'+
-'<button onclick="alert(\'Энэ бол эхний загвар. Нэвтрэх системийг сервертэй холбох шаардлагатай.\')">Нэвтрэх</button>';
-}
-</script>
+
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyCzK8W3zid3QIHR5yPO1ZgChgQWrvQZufk",
-    authDomain: "worlix.firebaseapp.com",
-    projectId: "worlix",
-    storageBucket: "worlix.firebasestorage.app",
-    messagingSenderId: "1057466136157",
-    appId: "1:1057466136157:web:611726b504d8c34ca53fb4",
-    measurementId: "G-51GPH755N7"
-  };
+import {
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+sendPasswordResetEmail,
+signOut,
+onAuthStateChanged,
+getIdTokenResult
+}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+const firebaseConfig = {
+apiKey: "AIzaSyCzK8W3zid3QIHR5yPO1ZgChgQWrvQZufk",
+authDomain: "worlix.firebaseapp.com",
+projectId: "worlix",
+storageBucket: "worlix.firebasestorage.app",
+messagingSenderId: "1057466136157",
+appId: "1:1057466136157:web:611726b504d8c34ca53fb4",
+measurementId: "G-51GPH755N7"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+const formTitle = document.getElementById("formTitle");
+const dashboard = document.getElementById("dashboard");
+const authArea = document.getElementById("authArea");
+
+let mode = "user";
+
+function showMessage(text) {
+message.textContent = text;
+}
+
+function showError(error) {
+const errors = {
+"auth/invalid-email": "Имэйл хаяг буруу байна.",
+"auth/email-already-in-use": "Энэ имэйл бүртгэлтэй байна.",
+"auth/weak-password": "Нууц үг дор хаяж 6 тэмдэгт байх ёстой.",
+"auth/invalid-credential": "Имэйл эсвэл нууц үг буруу байна.",
+"auth/too-many-requests": "Олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу."
+};
+showMessage(errors[error.code] || "Алдаа гарлаа: " + error.message);
+}
+
+document.getElementById("userMode").onclick = () => {
+mode = "user";
+formTitle.textContent = "Хэрэглэгчийн нэвтрэх хэсэг";
+showMessage("");
+};
+
+document.getElementById("adminMode").onclick = () => {
+mode = "admin";
+formTitle.textContent = "Админы нэвтрэх хэсэг";
+showMessage("Админ эрхийг зөвхөн системийн эзэмшигч олгоно.");
+};
+
+document.getElementById("registerBtn").onclick = async () => {
+if (mode !== "user") {
+showMessage("Админ бүртгэлийг энэ хэсгээс хийх боломжгүй.");
+return;
+}
+try {
+if (!email.value || !password.value) {
+showMessage("Имэйл болон нууц үгээ оруулна уу.");
+return;
+}
+await createUserWithEmailAndPassword(
+auth, email.value.trim(), password.value
+);
+showMessage("Бүртгэл амжилттай үүслээ!");
+} catch (error) {
+showError(error);
+}
+};
+
+document.getElementById("loginBtn").onclick = async () => {
+try {
+if (!email.value || !password.value) {
+showMessage("Имэйл болон нууц үгээ оруулна уу.");
+return;
+}
+
+const result = await signInWithEmailAndPassword(
+auth, email.value.trim(), password.value
+);
+
+if (mode === "admin") {
+const token = await getIdTokenResult(result.user);
+if (token.claims.admin !== true) {
+await signOut(auth);
+showMessage("Танд админ эрх олгогдоогүй байна.");
+return;
+}
+}
+showMessage("Амжилттай нэвтэрлээ!");
+} catch (error) {
+showError(error);
+}
+};
+
+document.getElementById("resetBtn").onclick = async () => {
+try {
+if (!email.value) {
+showMessage("Эхлээд имэйл хаягаа бичнэ үү.");
+return;
+}
+await sendPasswordResetEmail(auth, email.value.trim());
+showMessage("Нууц үг сэргээх холбоос имэйл рүү илгээгдлээ.");
+} catch (error) {
+showError(error);
+}
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+await signOut(auth);
+};
+
+onAuthStateChanged(auth, async (user) => {
+if (!user) {
+dashboard.classList.add("hidden");
+authArea.classList.remove("hidden");
+return;
+}
+
+const token = await getIdTokenResult(user);
+const isAdmin = token.claims.admin === true;
+
+authArea.classList.add("hidden");
+dashboard.classList.remove("hidden");
+
+document.getElementById("welcome").textContent =
+"Имэйл: " + user.email;
+
+document.getElementById("roleText").textContent =
+isAdmin ? "Администратор" : "Хэрэглэгч";
+});
 </script>
 </body>
 </html>
